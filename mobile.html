@@ -183,6 +183,31 @@ header nav a:hover{
 .category-btn.premium-category{background:linear-gradient(145deg,rgba(126,34,206,.28),rgba(255,255,255,.045))}
 .category-btn.mobile-category{background:linear-gradient(145deg,rgba(13,148,136,.2),rgba(255,255,255,.045))}
 
+.mobile-tabs{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin:0 auto 30px;
+}
+.mobile-tab{
+    min-width:210px;
+    padding:15px 24px;
+    border:1px solid rgba(216,180,254,.2);
+    border-radius:15px;
+    color:#e9d5ff;
+    background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(168,85,247,.06));
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .25s,border-color .25s,box-shadow .25s,background .25s;
+}
+.mobile-tab:hover{transform:translateY(-3px);border-color:#c084fc;box-shadow:0 10px 28px rgba(168,85,247,.18)}
+.mobile-tab.active{border-color:#86efac;background:linear-gradient(120deg,rgba(34,197,94,.18),rgba(255,255,255,.05));box-shadow:0 0 22px rgba(74,222,128,.12)}
+.mobile-tab.premium-tab{border-color:rgba(192,132,252,.35);background:linear-gradient(120deg,rgba(88,28,135,.48),rgba(30,15,48,.75));box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.mobile-tab.premium-tab.active{border-color:#d8b4fe;background:linear-gradient(120deg,rgba(126,34,206,.55),rgba(59,7,100,.72));box-shadow:0 0 28px rgba(168,85,247,.25),inset 0 1px rgba(255,255,255,.12)}
+.tab-icon{margin-right:8px;color:#d8b4fe}
+
 .gallery{
     padding:30px 8% 75px;
 }
@@ -380,7 +405,7 @@ footer p{
     <a class="logo" href="index.html">WallHaven.</a>
     <nav>
         <a href="explore.html">PC Wallpapers</a>
-        <a href="#mobile-premium">Mobile Premium</a>
+        <a href="#mobile-premium" id="mobilePremiumNav">Mobile Premium</a>
         <a href="admin.html">Admin Login</a>
     </nav>
 </header>
@@ -408,14 +433,17 @@ footer p{
         <span class="gallery-label">MOBILE COLLECTION · 9:16 PREVIEW</span>
     </div>
 
-    <div class="tier-section" id="mobile-free">
-        <h3 class="tier-title">Mobile Free</h3>
-        <div class="cards" id="freeCards"><p>Loading wallpapers...</p></div>
+    <div class="mobile-tabs" role="tablist" aria-label="Mobile wallpaper collections">
+        <button class="mobile-tab active" id="mobileFreeTab" type="button" role="tab" aria-selected="true" data-tier="free">
+            <span class="tab-icon">✦</span> Mobile Free
+        </button>
+        <button class="mobile-tab premium-tab" id="mobilePremiumTab" type="button" role="tab" aria-selected="false" data-tier="premium">
+            <span class="tab-icon">♛</span> Mobile Premium
+        </button>
     </div>
 
-    <div class="tier-section" id="mobile-premium">
-        <h3 class="tier-title">Mobile Premium</h3>
-        <div class="cards" id="premiumCards"><p>Loading wallpapers...</p></div>
+    <div class="tier-section" id="mobile-free">
+        <div class="cards" id="mobileCards"><p>Loading wallpapers...</p></div>
     </div>
 </section>
 
@@ -436,9 +464,11 @@ footer p{
 
 const API_BASE = "https://wallhaven.onrender.com";
 
-const freeCards = document.getElementById("freeCards");
-const premiumCards = document.getElementById("premiumCards");
+const mobileCards = document.getElementById("mobileCards");
+const mobileFreeTab = document.getElementById("mobileFreeTab");
+const mobilePremiumTab = document.getElementById("mobilePremiumTab");
 let allWallpapers = [];
+let selectedTier = "free";
 
 async function readJson(response) {
     const data = await response.json().catch(() => ({}));
@@ -521,36 +551,70 @@ function renderTier(container, wallpapers, isPremium, emptyText) {
     wallpapers.forEach(w => container.appendChild(createWallpaperCard(w, isPremium)));
 }
 
+function selectMobileTier(tier, updateHash = true) {
+    selectedTier = tier === "premium" ? "premium" : "free";
+    const premiumSelected = selectedTier === "premium";
+
+    mobileFreeTab.classList.toggle("active", !premiumSelected);
+    mobilePremiumTab.classList.toggle("active", premiumSelected);
+    mobileFreeTab.setAttribute("aria-selected", String(!premiumSelected));
+    mobilePremiumTab.setAttribute("aria-selected", String(premiumSelected));
+
+    document.getElementById("galleryTitle").textContent = premiumSelected
+        ? "Mobile Premium Wallpapers"
+        : "Mobile Free Wallpapers";
+    document.querySelector(".gallery-label").textContent = premiumSelected
+        ? "EXCLUSIVE MOBILE COLLECTION · 9:16 PREVIEW"
+        : "MOBILE FREE COLLECTION · 9:16 PREVIEW";
+
+    if (updateHash) {
+        const nextHash = premiumSelected ? "#mobile-premium" : "#mobile-free";
+        history.replaceState(null, "", nextHash);
+    }
+    renderWallpapers();
+}
+
 function renderWallpapers() {
     const term = document.getElementById("search").value.trim().toLowerCase();
     const mobile = allWallpapers.filter(w =>
         String(w.category || "").trim().toLowerCase() === "mobile" &&
         [w.title, w.description, w.category].some(value => String(value || "").toLowerCase().includes(term))
     );
-    const free = mobile.filter(w => Number(w.price_paise) === 0);
-    const premium = mobile.filter(w => Number(w.price_paise) > 0);
-    renderTier(freeCards, free, false, "No free mobile wallpapers found yet.");
-    renderTier(premiumCards, premium, true, "No premium mobile wallpapers found yet.");
+    const selected = mobile.filter(w => selectedTier === "premium"
+        ? Number(w.price_paise) > 0
+        : Number(w.price_paise) === 0
+    );
+
+    mobileCards.innerHTML = "";
+    if (!selected.length) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = selectedTier === "premium"
+            ? "No premium mobile wallpapers found yet."
+            : "No free mobile wallpapers found yet.";
+        mobileCards.appendChild(message);
+        return;
+    }
+    selected.forEach(w => mobileCards.appendChild(createWallpaperCard(w, selectedTier === "premium")));
+}
+
+// Compatibility guard: older deployed markup may still call createCategories().
+// This page uses fixed Mobile Free / Mobile Premium tabs, so no dynamic categories are needed.
+function createCategories() {
+    return;
 }
 
 async function loadWallpapers() {
-    freeCards.innerHTML = "<p>Loading wallpapers...</p>";
-    premiumCards.innerHTML = "<p>Loading wallpapers...</p>";
+    mobileCards.innerHTML = "<p>Loading wallpapers...</p>";
 
     try {
         const response = await fetch(`${API_BASE}/api/wallpapers`);
         const result = await readJson(response);
-
-        allWallpapers = result.wallpapers || [];
-
-        createCategories();
-        renderWallpapers();
-
+        allWallpapers = Array.isArray(result.wallpapers) ? result.wallpapers : [];
+        selectMobileTier(window.location.hash === "#mobile-premium" ? "premium" : "free", false);
     } catch(error) {
-        console.error("Wallpaper loading error:",error);
-
-        freeCards.innerHTML = premiumCards.innerHTML =
-            "<p class='empty-message'>Wallpapers could not load. Please refresh the page.</p>";
+        console.error("Wallpaper loading error:", error);
+        mobileCards.innerHTML = "<p class='empty-message'>Wallpapers could not load. Please refresh the page.</p>";
     }
 }
 
@@ -661,6 +725,9 @@ async function freeDownload(event) {
     }
 }
 
+mobileFreeTab.addEventListener("click", () => selectMobileTier("free"));
+mobilePremiumTab.addEventListener("click", () => selectMobileTier("premium"));
+document.getElementById("mobilePremiumNav").addEventListener("click", () => selectMobileTier("premium"));
 document.getElementById("search").addEventListener("input",renderWallpapers);
 
 loadWallpapers();
