@@ -128,10 +128,7 @@ header nav a:hover{
     background:rgba(255,255,255,.09);
 }
 
-/* CATEGORY GLASS SECTION */
-
 .categories{display:none}
-
 
 .category-heading{
     text-align:center;
@@ -169,19 +166,28 @@ header nav a:hover{
     color:#f4eaff;
     text-align:left;
     cursor:pointer;
-    transition:transform .28s,border-color .28s,box-shadow .28s,background .28s;
+    transition:.28s;
     display:flex;
     flex-direction:column;
     justify-content:center;
     gap:9px;
 }
-.category-btn:hover{transform:translateY(-5px);border-color:#c084fc;box-shadow:0 14px 35px rgba(168,85,247,.2)}
-.category-btn.active{border-color:#86efac;background:linear-gradient(145deg,rgba(34,197,94,.16),rgba(255,255,255,.04));box-shadow:0 0 25px rgba(74,222,128,.12)}
+
+.category-btn:hover{
+    transform:translateY(-5px);
+    border-color:#c084fc;
+    box-shadow:0 14px 35px rgba(168,85,247,.2);
+}
+
+.category-btn.active{
+    border-color:#86efac;
+    background:linear-gradient(145deg,rgba(34,197,94,.16),rgba(255,255,255,.04));
+    box-shadow:0 0 25px rgba(74,222,128,.12);
+}
+
 .category-btn .cat-icon{font-size:25px;line-height:1}
 .category-btn .cat-title{font:700 19px 'Space Grotesk',sans-serif}
 .category-btn .cat-desc{font-size:13px;color:var(--muted);font-weight:400}
-.category-btn.premium-category{background:linear-gradient(145deg,rgba(126,34,206,.28),rgba(255,255,255,.045))}
-.category-btn.mobile-category{background:linear-gradient(145deg,rgba(13,148,136,.2),rgba(255,255,255,.045))}
 
 .mobile-tabs{
     display:flex;
@@ -190,6 +196,7 @@ header nav a:hover{
     flex-wrap:wrap;
     margin:0 auto 30px;
 }
+
 .mobile-tab{
     min-width:210px;
     padding:15px 24px;
@@ -200,20 +207,52 @@ header nav a:hover{
     font-size:15px;
     font-weight:700;
     cursor:pointer;
-    transition:transform .25s,border-color .25s,box-shadow .25s,background .25s;
+    transition:.25s;
 }
-.mobile-tab:hover{transform:translateY(-3px);border-color:#c084fc;box-shadow:0 10px 28px rgba(168,85,247,.18)}
-.mobile-tab.active{border-color:#86efac;background:linear-gradient(120deg,rgba(34,197,94,.18),rgba(255,255,255,.05));box-shadow:0 0 22px rgba(74,222,128,.12)}
-.mobile-tab.premium-tab{border-color:rgba(192,132,252,.35);background:linear-gradient(120deg,rgba(88,28,135,.48),rgba(30,15,48,.75));box-shadow:inset 0 1px rgba(255,255,255,.08)}
-.mobile-tab.premium-tab.active{border-color:#d8b4fe;background:linear-gradient(120deg,rgba(126,34,206,.55),rgba(59,7,100,.72));box-shadow:0 0 28px rgba(168,85,247,.25),inset 0 1px rgba(255,255,255,.12)}
+
+.mobile-tab:hover{
+    transform:translateY(-3px);
+    border-color:#c084fc;
+    box-shadow:0 10px 28px rgba(168,85,247,.18);
+}
+
+.mobile-tab.active{
+    border-color:#86efac;
+    background:linear-gradient(120deg,rgba(34,197,94,.18),rgba(255,255,255,.05));
+    box-shadow:0 0 22px rgba(74,222,128,.12);
+}
+
+.mobile-tab.premium-tab{
+    border-color:rgba(192,132,252,.35);
+    background:linear-gradient(120deg,rgba(88,28,135,.48),rgba(30,15,48,.75));
+    box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+
+.mobile-tab.premium-tab.active{
+    border-color:#d8b4fe;
+    background:linear-gradient(120deg,rgba(126,34,206,.55),rgba(59,7,100,.72));
+    box-shadow:0 0 28px rgba(168,85,247,.25),inset 0 1px rgba(255,255,255,.12);
+}
+
 .tab-icon{margin-right:8px;color:#d8b4fe}
 
 .gallery{
     padding:30px 8% 75px;
 }
+
 .tier-section{margin-top:28px}
-.tier-title{font:700 22px 'Space Grotesk',sans-serif;color:#e9d5ff;margin:0 0 18px}
-.tier-section .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+
+.tier-title{
+    font:700 22px 'Space Grotesk',sans-serif;
+    color:#e9d5ff;
+    margin:0 0 18px;
+}
+
+.tier-section .cards{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:22px;
+}
 
 .gallery-heading{
     display:flex;
@@ -231,20 +270,90 @@ header nav a:hover{
 }
 
 .gallery-label{
-    font-size:12px;padding:8px 14px;border-radius:30px;color:#d8b4fe;
-    background:rgba(168,85,247,.12);border:1px solid var(--glass-border);
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:30px;
+    color:#d8b4fe;
+    background:rgba(168,85,247,.12);
+    border:1px solid var(--glass-border);
 }
 
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.card{max-width:340px;width:100%;margin:0 auto;display:flex;flex-direction:column;height:100%}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:22px;
+}
+
+.card{
+    max-width:340px;
+    width:100%;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-width:0;
+    overflow:hidden;
+    border:1px solid rgba(216,180,254,.16);
+    border-radius:19px;
+    background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(168,85,247,.045));
+    transition:transform .3s,border-color .3s,box-shadow .3s;
+}
 
 .card:hover{
     transform:translateY(-7px);
-    z-index:30;
     border-color:#a855f7;
     box-shadow:0 15px 40px rgba(126,34,206,.2);
 }
 
+/* MOBILE WALLPAPER FULL PORTRAIT PREVIEW */
+
+.wallpaper-preview-wrap{
+    width:100%;
+    aspect-ratio:9 / 16;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:
+        radial-gradient(ellipse at center,rgba(126,34,206,.15),transparent 70%),
+        #080610;
+    border-bottom:1px solid rgba(216,180,254,.15);
+}
+
+.wallpaper-preview{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center;
+    transition:transform .4s ease;
+}
+
+.card:hover .wallpaper-preview{
+    transform:scale(1.025);
+}
+
+.preview-fallback{
+    color:#b9adc9;
+    font-size:13px;
+    text-align:center;
+    padding:20px;
+}
+
+.details{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    padding:18px;
+}
+
+.details h3{
+    font-family:'Space Grotesk',sans-serif;
+    color:#f3e8ff;
+    font-size:17px;
+    line-height:1.4;
+}
 
 .details p{
     flex:1;
@@ -326,17 +435,32 @@ footer p{
     color:#a99ab9;
 }
 
-@media(max-width:1100px){.tier-section .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:800px){.tier-section .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){
+    .tier-section .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:800px){
+    .tier-section .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 
 @media(max-width:600px){
     header{padding:18px 5%}
     header nav{gap:14px}
     .hero{padding-top:65px}
     .gallery,.categories{padding-left:5%;padding-right:5%}
-    .tier-section .cards{grid-template-columns:1fr}
-    .card{max-width:360px}
+    .tier-section .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .card{max-width:100%;border-radius:14px}
+    .details{padding:12px}
+    .details h3{font-size:15px}
+    .details p{font-size:12px;margin:8px 0 13px}
+    .buy{font-size:13px;padding:12px 8px}
     .gallery h2{font-size:23px}
+    .mobile-tab{min-width:145px;padding:13px 15px;font-size:13px}
+}
+
+@media(max-width:380px){
+    .tier-section .cards{grid-template-columns:1fr}
+    .card{max-width:300px}
 }
 </style>
 </head>
@@ -363,7 +487,6 @@ footer p{
         <h2>Mobile Collection</h2>
         <p>Portrait wallpapers made for your phone.</p>
     </div>
-
     <div class="category-grid" id="categoryGrid">
         <p class="empty-message">Mobile wallpapers are shown below.</p>
     </div>
@@ -385,7 +508,9 @@ footer p{
     </div>
 
     <div class="tier-section" id="mobile-free">
-        <div class="cards" id="mobileCards"><p>Loading wallpapers...</p></div>
+        <div class="cards" id="mobileCards">
+            <p>Loading wallpapers...</p>
+        </div>
     </div>
 </section>
 
@@ -409,12 +534,15 @@ const API_BASE = "https://wallhaven.onrender.com";
 const mobileCards = document.getElementById("mobileCards");
 const mobileFreeTab = document.getElementById("mobileFreeTab");
 const mobilePremiumTab = document.getElementById("mobilePremiumTab");
+
 let allWallpapers = [];
 let selectedTier = "free";
 
 async function readJson(response) {
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Request failed. Please try again.");
+    if (!response.ok) {
+        throw new Error(data.error || "Request failed. Please try again.");
+    }
     return data;
 }
 
@@ -427,6 +555,37 @@ function formatPrice(pricePaise) {
 function createWallpaperCard(wallpaper, isPremium) {
     const card = document.createElement("article");
     card.className = "card";
+
+    // Full portrait preview using the mobile preview uploaded in Admin.
+    const previewWrap = document.createElement("div");
+    previewWrap.className = "wallpaper-preview-wrap";
+
+    const preview = document.createElement("img");
+    preview.className = "wallpaper-preview";
+    preview.alt = (wallpaper.title || "Mobile wallpaper") + " preview";
+    preview.loading = "lazy";
+    preview.decoding = "async";
+
+    const previewUrl = typeof wallpaper.preview_url === "string"
+        ? wallpaper.preview_url.trim()
+        : "";
+
+    if (previewUrl) {
+        preview.src = previewUrl;
+        preview.onerror = function() {
+            preview.remove();
+            const fallback = document.createElement("div");
+            fallback.className = "preview-fallback";
+            fallback.textContent = "Preview unavailable";
+            previewWrap.appendChild(fallback);
+        };
+        previewWrap.appendChild(preview);
+    } else {
+        const fallback = document.createElement("div");
+        fallback.className = "preview-fallback";
+        fallback.textContent = "Preview unavailable";
+        previewWrap.appendChild(fallback);
+    }
 
     const details = document.createElement("div");
     details.className = "details";
@@ -446,7 +605,9 @@ function createWallpaperCard(wallpaper, isPremium) {
         button.disabled = true;
     } else if (isPremium) {
         const price = formatPrice(wallpaper.price_paise);
-        button.textContent = price ? `Buy Mobile Wallpaper · ₹${price}` : "Price unavailable";
+        button.textContent = price
+            ? `Buy Mobile Wallpaper · ₹${price}`
+            : "Price unavailable";
         button.disabled = !price;
         if (price) button.addEventListener("click", demoBuy);
     } else {
@@ -455,57 +616,29 @@ function createWallpaperCard(wallpaper, isPremium) {
     }
 
     details.append(title, description, button);
-    card.append(details);
+    card.append(previewWrap, details);
+
     return card;
-}
-
-function renderTier(container, wallpapers, isPremium, emptyText) {
-    container.innerHTML = "";
-    if (!wallpapers.length) {
-        const message = document.createElement("p");
-        message.className = "empty-message";
-        message.textContent = emptyText;
-        container.appendChild(message);
-        return;
-    }
-    wallpapers.forEach(w => container.appendChild(createWallpaperCard(w, isPremium)));
-}
-
-function selectMobileTier(tier, updateHash = true) {
-    selectedTier = tier === "premium" ? "premium" : "free";
-    const premiumSelected = selectedTier === "premium";
-
-    mobileFreeTab.classList.toggle("active", !premiumSelected);
-    mobilePremiumTab.classList.toggle("active", premiumSelected);
-    mobileFreeTab.setAttribute("aria-selected", String(!premiumSelected));
-    mobilePremiumTab.setAttribute("aria-selected", String(premiumSelected));
-
-    document.getElementById("galleryTitle").textContent = premiumSelected
-        ? "Mobile Premium Wallpapers"
-        : "Mobile Free Wallpapers";
-    document.querySelector(".gallery-label").textContent = premiumSelected
-        ? "EXCLUSIVE MOBILE COLLECTION · 9:16 PREVIEW"
-        : "MOBILE FREE COLLECTION · 9:16 PREVIEW";
-
-    if (updateHash) {
-        const nextHash = premiumSelected ? "#mobile-premium" : "#mobile-free";
-        history.replaceState(null, "", nextHash);
-    }
-    renderWallpapers();
 }
 
 function renderWallpapers() {
     const term = document.getElementById("search").value.trim().toLowerCase();
+
     const mobile = allWallpapers.filter(w =>
         String(w.category || "").trim().toLowerCase() === "mobile" &&
-        [w.title, w.description, w.category].some(value => String(value || "").toLowerCase().includes(term))
+        [w.title, w.description, w.category].some(value =>
+            String(value || "").toLowerCase().includes(term)
+        )
     );
-    const selected = mobile.filter(w => selectedTier === "premium"
-        ? Number(w.price_paise) > 0
-        : Number(w.price_paise) === 0
+
+    const selected = mobile.filter(w =>
+        selectedTier === "premium"
+            ? Number(w.price_paise) > 0
+            : Number(w.price_paise) === 0
     );
 
     mobileCards.innerHTML = "";
+
     if (!selected.length) {
         const message = document.createElement("p");
         message.className = "empty-message";
@@ -515,7 +648,40 @@ function renderWallpapers() {
         mobileCards.appendChild(message);
         return;
     }
-    selected.forEach(w => mobileCards.appendChild(createWallpaperCard(w, selectedTier === "premium")));
+
+    selected.forEach(w =>
+        mobileCards.appendChild(
+            createWallpaperCard(w, selectedTier === "premium")
+        )
+    );
+}
+
+function selectMobileTier(tier, updateHash = true) {
+    selectedTier = tier === "premium" ? "premium" : "free";
+    const premiumSelected = selectedTier === "premium";
+
+    mobileFreeTab.classList.toggle("active", !premiumSelected);
+    mobilePremiumTab.classList.toggle("active", premiumSelected);
+
+    mobileFreeTab.setAttribute("aria-selected", String(!premiumSelected));
+    mobilePremiumTab.setAttribute("aria-selected", String(premiumSelected));
+
+    document.getElementById("galleryTitle").textContent = premiumSelected
+        ? "Mobile Premium Wallpapers"
+        : "Mobile Free Wallpapers";
+
+    document.querySelector(".gallery-label").textContent = premiumSelected
+        ? "EXCLUSIVE MOBILE COLLECTION · 9:16 PREVIEW"
+        : "MOBILE FREE COLLECTION · 9:16 PREVIEW";
+
+    if (updateHash) {
+        const nextHash = premiumSelected
+            ? "#mobile-premium"
+            : "#mobile-free";
+        history.replaceState(null, "", nextHash);
+    }
+
+    renderWallpapers();
 }
 
 async function loadWallpapers() {
@@ -524,79 +690,144 @@ async function loadWallpapers() {
     try {
         const response = await fetch(`${API_BASE}/api/wallpapers`);
         const result = await readJson(response);
-        allWallpapers = Array.isArray(result.wallpapers) ? result.wallpapers : [];
-        selectMobileTier(window.location.hash === "#mobile-premium" ? "premium" : "free", false);
+
+        allWallpapers = Array.isArray(result.wallpapers)
+            ? result.wallpapers
+            : [];
+
+        selectMobileTier(
+            window.location.hash === "#mobile-premium" ? "premium" : "free",
+            false
+        );
     } catch(error) {
         console.error("Wallpaper loading error:", error);
-        mobileCards.innerHTML = "<p class='empty-message'>Wallpapers could not load. Please refresh the page.</p>";
+        mobileCards.innerHTML =
+            "<p class='empty-message'>Wallpapers could not load. Please refresh the page.</p>";
     }
 }
 
 async function demoBuy(event) {
     const button = event.currentTarget;
     const wallpaperId = button.dataset.wallpaperId;
-    if (!wallpaperId) { alert("Wallpaper ID is missing."); return; }
-    if (typeof window.Razorpay !== "function") { alert("Razorpay Checkout did not load. Refresh the page."); return; }
+
+    if (!wallpaperId) {
+        alert("Wallpaper ID is missing.");
+        return;
+    }
+
+    if (typeof window.Razorpay !== "function") {
+        alert("Razorpay Checkout did not load. Refresh the page.");
+        return;
+    }
 
     const originalText = button.textContent;
     button.disabled = true;
     button.textContent = "Creating order...";
+
     try {
         const orderResponse = await fetch(`${API_BASE}/api/create-order`, {
-            method: "POST", headers: {"Content-Type":"application/json"},
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
             body: JSON.stringify({wallpaperId})
         });
+
         const order = await readJson(orderResponse);
-        if (!order.id || !order.keyId || !order.amount) throw new Error("Backend returned incomplete order details.");
+
+        if (!order.id || !order.keyId || !order.amount) {
+            throw new Error("Backend returned incomplete order details.");
+        }
 
         const checkout = new window.Razorpay({
-            key: order.keyId, amount: order.amount, currency: order.currency || "INR",
-            name: "WallHaven", description: "Mobile Premium Wallpaper Purchase", order_id: order.id,
+            key: order.keyId,
+            amount: order.amount,
+            currency: order.currency || "INR",
+            name: "WallHaven",
+            description: "Mobile Premium Wallpaper Purchase",
+            order_id: order.id,
+
             handler: async function(paymentResponse) {
                 button.textContent = "Verifying payment...";
+
                 try {
                     const verifyResponse = await fetch(`${API_BASE}/api/verify-payment`, {
-                        method: "POST", headers: {"Content-Type":"application/json"},
+                        method: "POST",
+                        headers: {"Content-Type":"application/json"},
                         body: JSON.stringify({
                             razorpay_order_id: paymentResponse.razorpay_order_id,
                             razorpay_payment_id: paymentResponse.razorpay_payment_id,
                             razorpay_signature: paymentResponse.razorpay_signature
                         })
                     });
+
                     const verified = await readJson(verifyResponse);
-                    if (verified.verified !== true || typeof verified.downloadToken !== "string" || !/^[a-f0-9]{64}$/.test(verified.downloadToken)) {
+
+                    if (
+                        verified.verified !== true ||
+                        typeof verified.downloadToken !== "string" ||
+                        !/^[a-f0-9]{64}$/.test(verified.downloadToken)
+                    ) {
                         throw new Error("Payment verified, but download token is missing or invalid.");
                     }
+
                     button.textContent = "Preparing download...";
+
                     const downloadResponse = await fetch(`${API_BASE}/api/download`, {
-                        method: "POST", headers: {"Content-Type":"application/json"},
-                        body: JSON.stringify({downloadToken: verified.downloadToken})
+                        method: "POST",
+                        headers: {"Content-Type":"application/json"},
+                        body: JSON.stringify({
+                            downloadToken: verified.downloadToken
+                        })
                     });
+
                     const download = await readJson(downloadResponse);
-                    if (!download.downloadUrl) throw new Error("Download link was not created.");
+
+                    if (!download.downloadUrl) {
+                        throw new Error("Download link was not created.");
+                    }
+
                     alert("Payment verified. Your download is starting.");
                     window.location.assign(download.downloadUrl);
+
                 } catch (error) {
                     console.error("Payment/download error:", error);
-                    alert("Payment or download error: " + error.message + "\nIf payment was completed, do not pay again. Contact support.");
+                    alert(
+                        "Payment or download error: " + error.message +
+                        "\nIf payment was completed, do not pay again. Contact support."
+                    );
                 } finally {
                     button.disabled = false;
                     button.textContent = originalText;
                 }
             },
-            modal: {ondismiss: () => {button.disabled = false; button.textContent = originalText;}},
+
+            modal: {
+                ondismiss: () => {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            },
+
             theme: {color: "#9333ea"}
         });
+
         checkout.on("payment.failed", failure => {
             const error = failure.error || {};
-            alert("Payment failed: " + (error.description || error.reason || "Unknown error") + "\nNo download was authorized.");
-            button.disabled = false; button.textContent = originalText;
+            alert(
+                "Payment failed: " +
+                (error.description || error.reason || "Unknown error") +
+                "\nNo download was authorized."
+            );
+            button.disabled = false;
+            button.textContent = originalText;
         });
+
         checkout.open();
+
     } catch (error) {
         console.error("Checkout error:", error);
         alert("Checkout error: " + error.message);
-        button.disabled = false; button.textContent = originalText;
+        button.disabled = false;
+        button.textContent = originalText;
     }
 }
 
@@ -615,10 +846,10 @@ async function freeDownload(event) {
     button.textContent = "Preparing download...";
 
     try {
-        const response = await fetch(`${API_BASE}/api/free-download`,{
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({wallpaperId})
+        const response = await fetch(`${API_BASE}/api/free-download`, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({wallpaperId})
         });
 
         const result = await readJson(response);
@@ -630,10 +861,8 @@ async function freeDownload(event) {
         window.location.assign(result.downloadUrl);
 
     } catch(error) {
-        console.error("Free download error:",error);
-
+        console.error("Free download error:", error);
         alert("Download error: " + error.message);
-
         button.disabled = false;
         button.textContent = originalText;
     }
@@ -641,8 +870,13 @@ async function freeDownload(event) {
 
 mobileFreeTab.addEventListener("click", () => selectMobileTier("free"));
 mobilePremiumTab.addEventListener("click", () => selectMobileTier("premium"));
-document.getElementById("mobilePremiumNav").addEventListener("click", () => selectMobileTier("premium"));
-document.getElementById("search").addEventListener("input",renderWallpapers);
+
+document.getElementById("mobilePremiumNav").addEventListener(
+    "click",
+    () => selectMobileTier("premium")
+);
+
+document.getElementById("search").addEventListener("input", renderWallpapers);
 
 loadWallpapers();
 </script>
