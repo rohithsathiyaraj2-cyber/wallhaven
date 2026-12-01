@@ -214,6 +214,9 @@ header nav a:hover{
 }
 
 .card{
+    display:flex;
+    flex-direction:column;
+    height:100%;
     position:relative;
     background:rgba(255,255,255,.055);
     border:1px solid var(--glass-border);
@@ -264,7 +267,7 @@ header nav a:hover{
 .hover-preview span{display:block;color:#d8b4fe;font-size:12px;padding:7px 3px 1px;text-align:center}
 @media(hover:hover) and (pointer:fine){.card:hover .hover-preview{display:block}}
 
-.details{padding:20px;border-radius:0 0 18px 18px}
+.details{padding:20px;border-radius:0 0 18px 18px;display:flex;flex-direction:column;flex:1}
 
 .details h3{
     font-family:'Space Grotesk',sans-serif;
@@ -274,6 +277,7 @@ header nav a:hover{
 }
 
 .details p{
+    flex:1;
     color:var(--muted);
     margin:10px 0 18px;
     font-size:14px;
@@ -397,8 +401,8 @@ footer p{
             <span class="cat-desc">Explore the free collection</span>
         </button>
         <button class="category-btn premium-category" data-category="premium">
-            <span class="cat-icon">♛</span><span class="cat-title">Premium</span>
-            <span class="cat-desc">Exclusive wallpapers for your setup</span>
+            <span class="cat-icon">♛</span><span class="cat-title">PC Premium</span>
+            <span class="cat-desc">Exclusive wallpapers for your PC setup</span>
         </button>
         <button class="category-btn mobile-category" data-category="mobile">
             <span class="cat-icon">▯</span><span class="cat-title">Mobile</span>

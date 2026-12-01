@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WallHaven | Mobile Wallpapers</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -185,6 +186,9 @@ header nav a:hover{
 .gallery{
     padding:30px 8% 75px;
 }
+.tier-section{margin-top:28px}
+.tier-title{font:700 22px 'Space Grotesk',sans-serif;color:#e9d5ff;margin:0 0 18px}
+.tier-section .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 
 .gallery-heading{
     display:flex;
@@ -207,7 +211,7 @@ header nav a:hover{
 }
 
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.card{max-width:340px;width:100%;margin:0 auto}
+.card{max-width:340px;width:100%;margin:0 auto;display:flex;flex-direction:column;height:100%}
 .hover-preview{width:min(340px,calc(100vw - 40px))}
 .hover-preview img{max-height:72vh}
 
@@ -265,7 +269,7 @@ header nav a:hover{
 .hover-preview span{display:block;color:#d8b4fe;font-size:12px;padding:7px 3px 1px;text-align:center}
 @media(hover:hover) and (pointer:fine){.card:hover .hover-preview{display:block}}
 
-.details{padding:20px;border-radius:0 0 18px 18px}
+.details{padding:20px;border-radius:0 0 18px 18px;display:flex;flex-direction:column;flex:1}
 
 .details h3{
     font-family:'Space Grotesk',sans-serif;
@@ -275,6 +279,7 @@ header nav a:hover{
 }
 
 .details p{
+    flex:1;
     color:var(--muted);
     margin:10px 0 18px;
     font-size:14px;
@@ -353,15 +358,15 @@ footer p{
     color:#a99ab9;
 }
 
-@media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.tier-section .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.tier-section .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(max-width:600px){
     header{padding:18px 5%}
     header nav{gap:14px}
     .hero{padding-top:65px}
     .gallery,.categories{padding-left:5%;padding-right:5%}
-    .cards{grid-template-columns:1fr}
+    .tier-section .cards{grid-template-columns:1fr}
     .card{max-width:360px}
     .preview{height:auto;aspect-ratio:9/16;max-height:560px}
     .gallery h2{font-size:23px}
@@ -375,7 +380,7 @@ footer p{
     <a class="logo" href="index.html">WallHaven.</a>
     <nav>
         <a href="explore.html">PC Wallpapers</a>
-        <a href="premium.html">Premium</a>
+        <a href="#mobile-premium">Mobile Premium</a>
         <a href="admin.html">Admin Login</a>
     </nav>
 </header>
@@ -399,12 +404,18 @@ footer p{
 
 <section class="gallery" id="gallery">
     <div class="gallery-heading">
-        <h2 id="galleryTitle">Mobile Wallpapers</h2>
+        <h2 id="galleryTitle">Mobile Free Wallpapers</h2>
         <span class="gallery-label">MOBILE COLLECTION · 9:16 PREVIEW</span>
     </div>
 
-    <div class="cards" id="cards">
-        <p>Loading wallpapers...</p>
+    <div class="tier-section" id="mobile-free">
+        <h3 class="tier-title">Mobile Free</h3>
+        <div class="cards" id="freeCards"><p>Loading wallpapers...</p></div>
+    </div>
+
+    <div class="tier-section" id="mobile-premium">
+        <h3 class="tier-title">Mobile Premium</h3>
+        <div class="cards" id="premiumCards"><p>Loading wallpapers...</p></div>
     </div>
 </section>
 
@@ -425,126 +436,106 @@ footer p{
 
 const API_BASE = "https://wallhaven.onrender.com";
 
-const cardsContainer = document.getElementById("cards");
-const categoryGrid = document.getElementById("categoryGrid");
-
+const freeCards = document.getElementById("freeCards");
+const premiumCards = document.getElementById("premiumCards");
 let allWallpapers = [];
-let selectedCategory = "mobile";
 
 async function readJson(response) {
     const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.error || "Request failed. Please try again.");
-    }
-
+    if (!response.ok) throw new Error(data.error || "Request failed. Please try again.");
     return data;
 }
 
 function formatPrice(pricePaise) {
     const value = Number(pricePaise);
-
-    if (!Number.isFinite(value) || value < 0) return null;
-
+    if (!Number.isFinite(value) || value <= 0) return null;
     return (value / 100).toFixed(2);
 }
 
-function createCategories() { /* Mobile page has no category selector. */ }
-function selectCategory() { renderWallpapers(); }
+function createWallpaperCard(wallpaper, isPremium) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const preview = document.createElement("div");
+    preview.className = "preview";
+    if (wallpaper.preview_url) {
+        const img = document.createElement("img");
+        img.src = wallpaper.preview_url;
+        img.alt = (wallpaper.title || "Mobile wallpaper") + " preview";
+        img.loading = "lazy";
+        img.onerror = () => { img.remove(); preview.textContent = "Preview unavailable"; };
+        preview.appendChild(img);
+
+        const hoverPreview = document.createElement("div");
+        hoverPreview.className = "hover-preview";
+        const largeImg = document.createElement("img");
+        largeImg.src = wallpaper.preview_url;
+        largeImg.alt = (wallpaper.title || "Mobile wallpaper") + " enlarged preview";
+        largeImg.loading = "lazy";
+        const hint = document.createElement("span");
+        hint.textContent = "FULL MOBILE WALLPAPER PREVIEW";
+        hoverPreview.append(largeImg, hint);
+        card.appendChild(hoverPreview);
+    } else {
+        preview.textContent = "MOBILE WALLPAPER";
+    }
+
+    const details = document.createElement("div");
+    details.className = "details";
+    const title = document.createElement("h3");
+    title.textContent = wallpaper.title || "Untitled wallpaper";
+    const description = document.createElement("p");
+    description.textContent = wallpaper.description || "Mobile wallpaper";
+    const button = document.createElement("button");
+    button.className = "buy";
+    button.dataset.wallpaperId = wallpaper.id || "";
+
+    if (!wallpaper.id) {
+        button.textContent = "Unavailable";
+        button.disabled = true;
+    } else if (isPremium) {
+        const price = formatPrice(wallpaper.price_paise);
+        button.textContent = price ? `Buy Mobile Wallpaper · ₹${price}` : "Price unavailable";
+        button.disabled = !price;
+        if (price) button.addEventListener("click", demoBuy);
+    } else {
+        button.textContent = "Free Download";
+        button.addEventListener("click", freeDownload);
+    }
+
+    details.append(title, description, button);
+    card.prepend(preview);
+    card.append(details);
+    return card;
+}
+
+function renderTier(container, wallpapers, isPremium, emptyText) {
+    container.innerHTML = "";
+    if (!wallpapers.length) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = emptyText;
+        container.appendChild(message);
+        return;
+    }
+    wallpapers.forEach(w => container.appendChild(createWallpaperCard(w, isPremium)));
+}
 
 function renderWallpapers() {
     const term = document.getElementById("search").value.trim().toLowerCase();
-
-    const filtered = allWallpapers.filter(wallpaper => {
-        const price = Number(wallpaper.price_paise);
-        const isFree = Number.isFinite(price) && price === 0;
-
-        const categoryName = String(wallpaper.category || "").trim().toLowerCase();
-        const matchesCategory = categoryName === "mobile";
-
-        const matchesSearch =
-            String(wallpaper.title || "").toLowerCase().includes(term) ||
-            String(wallpaper.description || "").toLowerCase().includes(term) ||
-            String(wallpaper.category || "").toLowerCase().includes(term);
-
-        return matchesCategory && matchesSearch;
-    });
-
-    cardsContainer.innerHTML = "";
-
-    if (!filtered.length) {
-        const message = document.createElement("p");
-
-        message.className = "empty-message";
-        message.textContent = "No mobile wallpapers found. Upload a wallpaper with the Mobile category to show it here.";
-
-        cardsContainer.appendChild(message);
-        return;
-    }
-
-    filtered.forEach(wallpaper => {
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const preview = document.createElement("div");
-        preview.className = "preview";
-
-        if (wallpaper.preview_url) {
-            const img = document.createElement("img");
-            img.src = wallpaper.preview_url;
-            img.alt = (wallpaper.title || "Wallpaper") + " full preview";
-            img.loading = "lazy";
-            img.onerror = () => { img.remove(); preview.textContent = "Preview unavailable"; };
-            preview.appendChild(img);
-
-            const hoverPreview = document.createElement("div");
-            hoverPreview.className = "hover-preview";
-            const largeImg = document.createElement("img");
-            largeImg.src = wallpaper.preview_url;
-            largeImg.alt = (wallpaper.title || "Wallpaper") + " enlarged preview";
-            largeImg.loading = "lazy";
-            const hint = document.createElement("span");
-            hint.textContent = "FULL WALLPAPER PREVIEW";
-            hoverPreview.append(largeImg, hint);
-            card.appendChild(hoverPreview);
-        } else {
-            preview.textContent = wallpaper.category || "WALLPAPER";
-        }
-
-        const details = document.createElement("div");
-        details.className = "details";
-
-        const title = document.createElement("h3");
-        title.textContent = wallpaper.title || "Untitled wallpaper";
-
-        const description = document.createElement("p");
-        description.textContent = wallpaper.description || "Mobile wallpaper";
-
-        const price = formatPrice(wallpaper.price_paise);
-        const button = document.createElement("button");
-        button.className = "buy";
-        button.dataset.wallpaperId = wallpaper.id || "";
-
-        if (price === null || !wallpaper.id) {
-            button.textContent = "Unavailable";
-            button.disabled = true;
-        } else if (Number(wallpaper.price_paise) === 0) {
-            button.textContent = "Free Download";
-            button.addEventListener("click", freeDownload);
-        } else {
-            button.textContent = "Premium · ₹" + price;
-            button.addEventListener("click", () => { window.location.href = "premium.html"; });
-        }
-
-        details.append(title,description,button);
-        card.prepend(preview);
-        card.append(details);
-        cardsContainer.appendChild(card);
-    });
+    const mobile = allWallpapers.filter(w =>
+        String(w.category || "").trim().toLowerCase() === "mobile" &&
+        [w.title, w.description, w.category].some(value => String(value || "").toLowerCase().includes(term))
+    );
+    const free = mobile.filter(w => Number(w.price_paise) === 0);
+    const premium = mobile.filter(w => Number(w.price_paise) > 0);
+    renderTier(freeCards, free, false, "No free mobile wallpapers found yet.");
+    renderTier(premiumCards, premium, true, "No premium mobile wallpapers found yet.");
 }
 
 async function loadWallpapers() {
-    cardsContainer.innerHTML = "<p>Loading wallpapers...</p>";
+    freeCards.innerHTML = "<p>Loading wallpapers...</p>";
+    premiumCards.innerHTML = "<p>Loading wallpapers...</p>";
 
     try {
         const response = await fetch(`${API_BASE}/api/wallpapers`);
@@ -558,8 +549,76 @@ async function loadWallpapers() {
     } catch(error) {
         console.error("Wallpaper loading error:",error);
 
-        cardsContainer.innerHTML =
+        freeCards.innerHTML = premiumCards.innerHTML =
             "<p class='empty-message'>Wallpapers could not load. Please refresh the page.</p>";
+    }
+}
+
+async function demoBuy(event) {
+    const button = event.currentTarget;
+    const wallpaperId = button.dataset.wallpaperId;
+    if (!wallpaperId) { alert("Wallpaper ID is missing."); return; }
+    if (typeof window.Razorpay !== "function") { alert("Razorpay Checkout did not load. Refresh the page."); return; }
+
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Creating order...";
+    try {
+        const orderResponse = await fetch(`${API_BASE}/api/create-order`, {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({wallpaperId})
+        });
+        const order = await readJson(orderResponse);
+        if (!order.id || !order.keyId || !order.amount) throw new Error("Backend returned incomplete order details.");
+
+        const checkout = new window.Razorpay({
+            key: order.keyId, amount: order.amount, currency: order.currency || "INR",
+            name: "WallHaven", description: "Mobile Premium Wallpaper Purchase", order_id: order.id,
+            handler: async function(paymentResponse) {
+                button.textContent = "Verifying payment...";
+                try {
+                    const verifyResponse = await fetch(`${API_BASE}/api/verify-payment`, {
+                        method: "POST", headers: {"Content-Type":"application/json"},
+                        body: JSON.stringify({
+                            razorpay_order_id: paymentResponse.razorpay_order_id,
+                            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                            razorpay_signature: paymentResponse.razorpay_signature
+                        })
+                    });
+                    const verified = await readJson(verifyResponse);
+                    if (verified.verified !== true || typeof verified.downloadToken !== "string" || !/^[a-f0-9]{64}$/.test(verified.downloadToken)) {
+                        throw new Error("Payment verified, but download token is missing or invalid.");
+                    }
+                    button.textContent = "Preparing download...";
+                    const downloadResponse = await fetch(`${API_BASE}/api/download`, {
+                        method: "POST", headers: {"Content-Type":"application/json"},
+                        body: JSON.stringify({downloadToken: verified.downloadToken})
+                    });
+                    const download = await readJson(downloadResponse);
+                    if (!download.downloadUrl) throw new Error("Download link was not created.");
+                    alert("Payment verified. Your download is starting.");
+                    window.location.assign(download.downloadUrl);
+                } catch (error) {
+                    console.error("Payment/download error:", error);
+                    alert("Payment or download error: " + error.message + "\nIf payment was completed, do not pay again. Contact support.");
+                } finally {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            },
+            modal: {ondismiss: () => {button.disabled = false; button.textContent = originalText;}},
+            theme: {color: "#9333ea"}
+        });
+        checkout.on("payment.failed", failure => {
+            const error = failure.error || {};
+            alert("Payment failed: " + (error.description || error.reason || "Unknown error") + "\nNo download was authorized.");
+            button.disabled = false; button.textContent = originalText;
+        });
+        checkout.open();
+    } catch (error) {
+        console.error("Checkout error:", error);
+        alert("Checkout error: " + error.message);
+        button.disabled = false; button.textContent = originalText;
     }
 }
 
