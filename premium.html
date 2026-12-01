@@ -235,9 +235,6 @@ header nav .premium-link{
 
 .card{
     position:relative;
-    display:flex;
-    flex-direction:column;
-    min-width:0;
     overflow:hidden;
     border:1px solid var(--border);
     border-radius:21px;
@@ -258,12 +255,12 @@ header nav .premium-link{
     display:grid;
     place-items:center;
     overflow:hidden;
+    padding:12px;
     color:#e9d5ff;
-    padding:10px;
     background:
-        radial-gradient(ellipse at 50% 0%,rgba(168,85,247,.2),transparent 65%),
-        linear-gradient(135deg,#21102f,#0b0a13 55%,#28133a);
-    border-bottom:1px solid rgba(216,180,254,.16);
+        radial-gradient(ellipse at 50% 35%,rgba(168,85,247,.20),transparent 65%),
+        linear-gradient(145deg,#171024,#0b0812);
+    border-bottom:1px solid rgba(216,180,254,.13);
 }
 
 .preview img{
@@ -271,12 +268,15 @@ header nav .premium-link{
     width:100%;
     height:100%;
     object-fit:contain;
+    object-position:center;
     border-radius:10px;
-    filter:drop-shadow(0 8px 18px rgba(0,0,0,.38));
-    transition:transform .6s,filter .6s;
+    transition:transform .35s,filter .35s;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));
 }
 
-.card:hover .preview img{transform:scale(1.025);filter:drop-shadow(0 10px 22px rgba(168,85,247,.2))}
+.card:hover .preview img{
+    transform:scale(1.035);
+}
 
 .premium-tag{
     position:absolute;
@@ -294,7 +294,7 @@ header nav .premium-link{
     letter-spacing:1px;
 }
 
-.details{padding:21px;display:flex;flex:1;flex-direction:column;min-width:0}
+.details{padding:21px}
 
 .details h3{
     font-family:'Space Grotesk',sans-serif;
@@ -308,7 +308,6 @@ header nav .premium-link{
     color:var(--muted);
     font-size:13px;
     line-height:1.6;
-    flex:1;
 }
 
 .meta{
@@ -330,7 +329,6 @@ header nav .premium-link{
 
 .buy{
     width:100%;
-    margin-top:auto;
     padding:15px;
     border:1px solid #e9d5ff66;
     border-radius:13px;
@@ -377,7 +375,11 @@ footer h3{
 
 footer p{color:#a99ab9;font-size:12px;margin-top:17px}
 
-@media(max-width:900px){
+@media(max-width:1100px){
+    .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:800px){
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
