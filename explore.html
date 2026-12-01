@@ -152,76 +152,36 @@ header nav a:hover{
 }
 
 .category-grid{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:14px;
-    max-width:1100px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    max-width:1050px;
     margin:auto;
-    padding:22px;
-    border:1px solid rgba(192,132,252,.18);
-    border-radius:24px;
-    background:rgba(255,255,255,.035);
-    backdrop-filter:blur(25px);
-    box-shadow:0 15px 45px rgba(0,0,0,.22);
 }
 
 .category-btn{
-    position:relative;
-    padding:13px 23px;
-    border:1px solid rgba(216,180,254,.19);
-    border-radius:50px;
-    background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(168,85,247,.055));
+    min-height:145px;
+    padding:24px 20px;
+    border:1px solid rgba(216,180,254,.18);
+    border-radius:22px;
+    background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(168,85,247,.055));
     backdrop-filter:blur(20px);
-    color:#d8c7ed;
-    font-family:'Space Grotesk',sans-serif;
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:.3px;
+    color:#f4eaff;
+    text-align:left;
     cursor:pointer;
-    transition:all .3s ease;
-    overflow:hidden;
+    transition:transform .28s,border-color .28s,box-shadow .28s,background .28s;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:9px;
 }
-
-.category-btn:hover{
-    transform:translateY(-3px);
-    color:white;
-    border-color:#c084fc;
-    background:rgba(168,85,247,.17);
-    box-shadow:0 7px 25px rgba(168,85,247,.22);
-}
-
-.category-btn.active{
-    color:white;
-    border-color:#c084fc;
-    background:linear-gradient(120deg,#7e22ce,#a855f7);
-    box-shadow:0 0 22px rgba(168,85,247,.35);
-}
-
-.category-btn.free-category{
-    color:#86efac;
-    border-color:rgba(74,222,128,.3);
-}
-
-.category-btn.free-category:hover{
-    background:rgba(34,197,94,.13);
-    border-color:#4ade80;
-    box-shadow:0 0 22px rgba(74,222,128,.2);
-}
-
-.category-btn.premium-category{
-    color:#e9d5ff;
-    border-color:rgba(192,132,252,.55);
-    background:linear-gradient(120deg,rgba(126,34,206,.24),rgba(168,85,247,.15));
-    box-shadow:inset 0 0 15px rgba(168,85,247,.08);
-}
-
-.category-btn.premium-category:hover{
-    border-color:#d8b4fe;
-    background:linear-gradient(120deg,#6b21a8,#9333ea);
-    box-shadow:0 0 28px rgba(168,85,247,.4);
-}
+.category-btn:hover{transform:translateY(-5px);border-color:#c084fc;box-shadow:0 14px 35px rgba(168,85,247,.2)}
+.category-btn.active{border-color:#86efac;background:linear-gradient(145deg,rgba(34,197,94,.16),rgba(255,255,255,.04));box-shadow:0 0 25px rgba(74,222,128,.12)}
+.category-btn .cat-icon{font-size:25px;line-height:1}
+.category-btn .cat-title{font:700 19px 'Space Grotesk',sans-serif}
+.category-btn .cat-desc{font-size:13px;color:var(--muted);font-weight:400}
+.category-btn.premium-category{background:linear-gradient(145deg,rgba(126,34,206,.28),rgba(255,255,255,.045))}
+.category-btn.mobile-category{background:linear-gradient(145deg,rgba(13,148,136,.2),rgba(255,255,255,.045))}
 
 .gallery{
     padding:30px 8% 75px;
@@ -243,12 +203,8 @@ header nav a:hover{
 }
 
 .gallery-label{
-    font-size:12px;
-    padding:8px 14px;
-    border-radius:30px;
-    color:#d8b4fe;
-    background:rgba(168,85,247,.12);
-    border:1px solid var(--glass-border);
+    font-size:12px;padding:8px 14px;border-radius:30px;color:#d8b4fe;
+    background:rgba(168,85,247,.12);border:1px solid var(--glass-border);
 }
 
 .cards{
@@ -258,16 +214,18 @@ header nav a:hover{
 }
 
 .card{
+    position:relative;
     background:rgba(255,255,255,.055);
     border:1px solid var(--glass-border);
     border-radius:19px;
-    overflow:hidden;
+    overflow:visible;
     backdrop-filter:blur(20px);
     transition:transform .3s,border-color .3s,box-shadow .3s;
 }
 
 .card:hover{
     transform:translateY(-7px);
+    z-index:30;
     border-color:#a855f7;
     box-shadow:0 15px 40px rgba(126,34,206,.2);
 }
@@ -277,22 +235,36 @@ header nav a:hover{
     display:grid;
     place-items:center;
     overflow:hidden;
-    background:linear-gradient(145deg,#38145c,#111827,#7028a8);
+    border-radius:18px 18px 0 0;
+    background:radial-gradient(circle at 50% 40%,#28163c,#080610 72%);
     color:#ead5ff;
-    font-size:21px;
+    font-size:15px;
     font-weight:700;
+    padding:10px;
 }
-
-.preview img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    transition:transform .5s;
+.preview img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.card:hover .preview img{transform:scale(1.025)}
+.hover-preview{
+    display:none;
+    position:absolute;
+    left:50%;
+    top:22px;
+    transform:translateX(-50%);
+    width:min(520px,calc(100vw - 40px));
+    max-height:72vh;
+    padding:10px;
+    border:1px solid rgba(216,180,254,.45);
+    border-radius:18px;
+    background:rgba(10,6,18,.97);
+    box-shadow:0 22px 70px rgba(0,0,0,.75),0 0 28px rgba(168,85,247,.22);
+    pointer-events:none;
+    z-index:80;
 }
+.hover-preview img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;border-radius:10px}
+.hover-preview span{display:block;color:#d8b4fe;font-size:12px;padding:7px 3px 1px;text-align:center}
+@media(hover:hover) and (pointer:fine){.card:hover .hover-preview{display:block}}
 
-.card:hover .preview img{transform:scale(1.045)}
-
-.details{padding:20px}
+.details{padding:20px;border-radius:0 0 18px 18px}
 
 .details h3{
     font-family:'Space Grotesk',sans-serif;
@@ -390,8 +362,8 @@ footer p{
     .hero{padding-top:65px}
     .gallery,.categories{padding-left:5%;padding-right:5%}
     .cards{grid-template-columns:1fr}
-    .category-grid{gap:10px;padding:15px 10px}
-    .category-btn{padding:11px 16px;font-size:12px}
+    .category-grid{grid-template-columns:1fr;gap:11px}
+    .category-btn{min-height:105px;padding:18px}
     .gallery h2{font-size:23px}
 }
 </style>
@@ -409,25 +381,36 @@ footer p{
 
 <section class="hero">
     <h1>Your Screen, <span>Your Style.</span></h1>
-    <p>Discover beautiful free wallpapers for your PC and mobile.</p>
-    <input class="search" id="search" type="text" placeholder="Search free wallpapers...">
+    <p>Discover handpicked wallpapers with a crisp, full-image preview for your desktop.</p>
+    <input class="search" id="search" type="text" placeholder="Search free PC wallpapers...">
 </section>
 
 <section class="categories">
     <div class="category-heading">
-        <h2>Explore Categories</h2>
-        <p>Choose your favourite wallpaper collection</p>
+        <h2>Choose Your Collection</h2>
+        <p>Three curated spaces. One perfect look for every screen.</p>
     </div>
 
     <div class="category-grid" id="categoryGrid">
-        <button class="category-btn active" data-category="all">All Wallpapers</button>
+        <button class="category-btn active free-category" data-category="free">
+            <span class="cat-icon">✦</span><span class="cat-title">Free Wallpapers</span>
+            <span class="cat-desc">Explore the free collection</span>
+        </button>
+        <button class="category-btn premium-category" data-category="premium">
+            <span class="cat-icon">♛</span><span class="cat-title">Premium</span>
+            <span class="cat-desc">Exclusive wallpapers for your setup</span>
+        </button>
+        <button class="category-btn mobile-category" data-category="mobile">
+            <span class="cat-icon">▯</span><span class="cat-title">Mobile</span>
+            <span class="cat-desc">Portrait wallpapers for your phone</span>
+        </button>
     </div>
 </section>
 
 <section class="gallery" id="gallery">
     <div class="gallery-heading">
-        <h2 id="galleryTitle">Free Wallpapers</h2>
-        <span class="gallery-label">FREE COLLECTION</span>
+        <h2 id="galleryTitle">Free PC Wallpapers</h2>
+        <span class="gallery-label">PC COLLECTION</span>
     </div>
 
     <div class="cards" id="cards">
@@ -456,7 +439,7 @@ const cardsContainer = document.getElementById("cards");
 const categoryGrid = document.getElementById("categoryGrid");
 
 let allWallpapers = [];
-let selectedCategory = "all";
+let selectedCategory = "free";
 
 async function readJson(response) {
     const data = await response.json().catch(() => ({}));
@@ -477,85 +460,30 @@ function formatPrice(pricePaise) {
 }
 
 function createCategories() {
-    const categories = [
-        ...new Set(
-            allWallpapers
-                .filter(w => Number(w.price_paise) === 0)
-                .map(w => String(w.category || "").trim())
-                .filter(Boolean)
-        )
-    ].sort((a,b) => a.localeCompare(b));
-
-    categoryGrid.innerHTML = "";
-
-    const buttons = [
-        {name:"All Wallpapers",value:"all"},
-        {name:"Free",value:"free",className:"free-category"}
-    ];
-
-    buttons.forEach(item => {
-        const button = document.createElement("button");
-
-        button.className = "category-btn";
-        button.textContent = item.name;
-        button.dataset.category = item.value;
-
-        if(item.className){
-            button.classList.add(item.className);
-        }
-
-        if(item.value === "all"){
-            button.classList.add("active");
-        }
-
-        button.addEventListener("click", () => selectCategory(item.value));
-
-        categoryGrid.appendChild(button);
-    });
-
-    // Premium opens the separate premium page
-    const premiumButton = document.createElement("button");
-
-    premiumButton.className = "category-btn premium-category";
-    premiumButton.textContent = "✦ Premium";
-
-    premiumButton.addEventListener("click", () => {
-        window.location.href = "premium.html";
-    });
-
-    categoryGrid.appendChild(premiumButton);
-
-    // Free wallpaper categories
-    categories.forEach(category => {
-        const button = document.createElement("button");
-
-        button.className = "category-btn";
-        button.textContent = category;
-        button.dataset.category = "category:" + category;
-
+    const buttons = [...categoryGrid.querySelectorAll(".category-btn")];
+    buttons.forEach(button => {
         button.addEventListener("click", () => {
-            selectCategory("category:" + category);
+            const choice = button.dataset.category;
+            if (choice === "premium") {
+                window.location.href = "premium.html";
+                return;
+            }
+            if (choice === "mobile") {
+                window.location.href = "mobile.html";
+                return;
+            }
+            selectCategory("free");
         });
-
-        categoryGrid.appendChild(button);
     });
 }
 
 function selectCategory(category) {
     selectedCategory = category;
-
     document.querySelectorAll(".category-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.category === category
-        );
+        button.classList.toggle("active", button.dataset.category === category);
     });
-
-    document.getElementById("galleryTitle").textContent =
-        category === "all" || category === "free"
-            ? "Free Wallpapers"
-            : category.replace("category:","") + " Wallpapers";
-
+    document.getElementById("galleryTitle").textContent = "Free PC Wallpapers";
+    document.querySelector(".gallery-label").textContent = "PC COLLECTION";
     renderWallpapers();
 }
 
@@ -566,19 +494,9 @@ function renderWallpapers() {
         const price = Number(wallpaper.price_paise);
         const isFree = Number.isFinite(price) && price === 0;
 
-        let matchesCategory = false;
-
-        if (selectedCategory === "all" || selectedCategory === "free") {
-            matchesCategory = isFree;
-        } else if (selectedCategory.startsWith("category:")) {
-            const categoryName = selectedCategory
-                .replace("category:","")
-                .toLowerCase();
-
-            matchesCategory =
-                isFree &&
-                String(wallpaper.category || "").toLowerCase() === categoryName;
-        }
+        const categoryName = String(wallpaper.category || "").trim().toLowerCase();
+        const isMobileWallpaper = categoryName === "mobile";
+        const matchesCategory = isFree && !isMobileWallpaper;
 
         const matchesSearch =
             String(wallpaper.title || "").toLowerCase().includes(term) ||
@@ -594,7 +512,7 @@ function renderWallpapers() {
         const message = document.createElement("p");
 
         message.className = "empty-message";
-        message.textContent = "No free wallpapers found in this category.";
+        message.textContent = "No free PC wallpapers found. New wallpapers will appear here soon.";
 
         cardsContainer.appendChild(message);
         return;
@@ -609,17 +527,22 @@ function renderWallpapers() {
 
         if (wallpaper.preview_url) {
             const img = document.createElement("img");
-
             img.src = wallpaper.preview_url;
-            img.alt = (wallpaper.title || "Wallpaper") + " preview";
+            img.alt = (wallpaper.title || "Wallpaper") + " full preview";
             img.loading = "lazy";
-
-            img.onerror = () => {
-                img.remove();
-                preview.textContent = "Preview unavailable";
-            };
-
+            img.onerror = () => { img.remove(); preview.textContent = "Preview unavailable"; };
             preview.appendChild(img);
+
+            const hoverPreview = document.createElement("div");
+            hoverPreview.className = "hover-preview";
+            const largeImg = document.createElement("img");
+            largeImg.src = wallpaper.preview_url;
+            largeImg.alt = (wallpaper.title || "Wallpaper") + " enlarged preview";
+            largeImg.loading = "lazy";
+            const hint = document.createElement("span");
+            hint.textContent = "FULL WALLPAPER PREVIEW";
+            hoverPreview.append(largeImg, hint);
+            card.appendChild(hoverPreview);
         } else {
             preview.textContent = wallpaper.category || "WALLPAPER";
         }
@@ -648,8 +571,8 @@ function renderWallpapers() {
         }
 
         details.append(title,description,button);
-        card.append(preview,details);
-
+        card.prepend(preview);
+        card.append(details);
         cardsContainer.appendChild(card);
     });
 }
