@@ -80,7 +80,7 @@ app.get("/api/health", (req, res) => {
 // Validate a Supabase access token and require the configured admin user.
 async function getAuthenticatedUser(req) {
     const header = req.headers.authorization || "";
-    const match = header.match(/^Bearer\\s+(.+)$/i);
+    const match = header.match(/^Bearer\s+(.+)$/i);
     if (!match) return null;
     const { data, error } = await supabase.auth.getUser(match[1]);
     if (error || !data?.user) return null;
