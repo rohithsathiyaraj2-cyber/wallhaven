@@ -77,6 +77,126 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// Validate a Supabase access token and require the configured admin user.
+async function getAuthenticatedUser(req) {
+    const header = req.headers.authorization || "";
+    const match = header.match(/^Bearer\\s+(.+)$/i);
+    if (!match) return null;
+    const { data, error } = await supabase.auth.getUser(match[1]);
+    if (error || !data?.user) return null;
+    return data.user;
+}
+
+async function requireAdmin(req, res, next) {
+    try {
+        const user = await getAuthenticatedUser(req);
+        const adminId = process.env.ADMIN_USER_ID;
+        if (!user || !adminId || user.id !== adminId) {
+            return res.status(403).json({ error: "Admin access denied" });
+        }
+        req.authUser = user;
+        next();
+    } catch (error) {
+        console.error("Admin authentication failed:", error.message);
+        res.status(401).json({ error: "Unable to verify admin session" });
+    }
+}
+
+app.get("/api/admin/verify", requireAdmin, (req, res) => {
+    res.json({ admin: true });
+});
+
+// Record only successful customer password logins. User ID comes from the
+// verified Supabase token, never from a client-supplied user ID.
+app.post("/api/auth/login-event", async (req, res) => {
+    try {
+        const user = await getAuthenticatedUser(req);
+        if (!user) return res.status(401).json({ error: "Valid login session required" });
+
+        const { error } = await supabase
+            .from("user_login_events")
+            .insert({ user_id: user.id });
+
+        if (error) throw error;
+        res.status(201).json({ recorded: true });
+    } catch (error) {
+        console.error("Login event recording failed:", error.message);
+        res.status(500).json({ error: "Could not record login activity" });
+    }
+});
+
+function istDayBounds() {
+    const now = new Date();
+    const istNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    const startLocal = new Date(istNow.getFullYear(), istNow.getMonth(), istNow.getDate());
+    const endLocal = new Date(startLocal);
+    endLocal.setDate(endLocal.getDate() + 1);
+    const toUtcIso = d => new Date(d.getTime() - (330 * 60 * 1000)).toISOString();
+    return { start: toUtcIso(startLocal), end: toUtcIso(endLocal) };
+}
+
+app.get("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+        const allUsers = [];
+        for (let page = 1; page <= 100; page++) {
+            const { data, error } = await supabase.auth.admin.listUsers({
+                page,
+                perPage: 1000
+            });
+            if (error) throw error;
+            const batch = data?.users || [];
+            allUsers.push(...batch);
+            if (batch.length < 1000) break;
+        }
+
+        const { start, end } = istDayBounds();
+        const loginCounts = new Map();
+        let todayLogins = 0;
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabase
+                .from("user_login_events")
+                .select("user_id,logged_in_at")
+                .range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            const rows = data || [];
+            for (const row of rows) {
+                loginCounts.set(row.user_id, (loginCounts.get(row.user_id) || 0) + 1);
+                if (row.logged_in_at >= start && row.logged_in_at < end) todayLogins++;
+            }
+            if (rows.length < pageSize) break;
+        }
+
+        const users = allUsers.map(user => ({
+            id: user.id,
+            name: user.user_metadata?.full_name || user.user_metadata?.name || "",
+            email: user.email || "",
+            created_at: user.created_at || null,
+            last_sign_in_at: user.last_sign_in_at || null,
+            login_count: loginCounts.get(user.id) || 0
+        })).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+
+        const todaySignups = users.filter(user =>
+            user.created_at && user.created_at >= start && user.created_at < end
+        ).length;
+
+        res.json({
+            stats: {
+                total_accounts: users.length,
+                users_logged_in: users.filter(user => user.last_sign_in_at).length,
+                today_signups: todaySignups,
+                today_logins: todayLogins
+            },
+            users
+        });
+    } catch (error) {
+        console.error("Admin users query failed:", error.message);
+        res.status(500).json({
+            error: "Unable to load users. Confirm the user_login_events table exists."
+        });
+    }
+});
+
 // Get published wallpapers
 app.get("/api/wallpapers", async (req, res) => {
     try {

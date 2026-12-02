@@ -45,6 +45,15 @@ footer{text-align:center;padding:25px 15px;color:#e9d5ff;background:#171022;bord
 footer h3{color:#c084fc;margin-bottom:15px}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:15px}
 footer p{font-size:13px;margin-top:18px}
+.user-stat{background:#0d0914;border:1px solid #49305f;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.user-stat small{color:#b9adc9;font-size:12px}
+.user-stat strong{color:#e9d5ff;font-size:25px}
+.user-table-wrap{overflow-x:auto;margin-top:14px}
+.user-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+.user-table th,.user-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #49305f;vertical-align:top}
+.user-table th{color:#d8b4fe;background:#21152f}
+.user-table td{color:#eee}
+.user-muted{color:#b9adc9;font-size:12px}
 @media(max-width:600px){
 .admin-page{margin:24px auto;padding:0 14px 40px}
 .panel{padding:17px}
@@ -110,6 +119,25 @@ footer p{font-size:13px;margin-top:18px}
         <p>Loading wallpapers...</p>
       </div>
       <p id="manage-message" role="status"></p>
+    </section>
+
+    <section class="panel" id="users-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>User Management</h2>
+          <p style="color:#b9adc9">Registered accounts and login activity. Passwords are never shown.</p>
+        </div>
+        <button type="button" class="admin-button" id="refresh-users">Refresh Users</button>
+      </div>
+      <div id="user-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0">
+        <div class="user-stat"><small>Total accounts</small><strong id="stat-total">—</strong></div>
+        <div class="user-stat"><small>Users logged in</small><strong id="stat-active">—</strong></div>
+        <div class="user-stat"><small>Today's signups</small><strong id="stat-signups">—</strong></div>
+        <div class="user-stat"><small>Today's logins</small><strong id="stat-logins">—</strong></div>
+      </div>
+      <input type="search" id="user-search" placeholder="Search by name or email">
+      <div id="users-list" class="admin-wallpaper-list"><p>Loading users...</p></div>
+      <p id="users-message" role="status"></p>
     </section>
 
     <section class="panel" id="edit-panel">
@@ -383,6 +411,92 @@ async function refreshAdminWallpapers() {
   }
 }
 
+async function getAdminToken() {
+  const {data,error} = await supabaseClient.auth.getSession();
+  if (error) throw error;
+  if (!data.session?.access_token) throw new Error("Please log in again.");
+  return data.session.access_token;
+}
+
+async function adminApi(path) {
+  const token = await getAdminToken();
+  const response = await fetch(path, {
+    method:"GET",
+    headers:{Authorization:"Bearer " + token}
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || "Admin request failed.");
+  return payload;
+}
+
+let cachedUsers = [];
+
+function renderUsers() {
+  const list = byId("users-list");
+  const query = byId("user-search").value.trim().toLowerCase();
+  const filtered = cachedUsers.filter(user =>
+    String(user.name || "").toLowerCase().includes(query) ||
+    String(user.email || "").toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No matching accounts found.</p>";
+    return;
+  }
+
+  const wrap = document.createElement("div");
+  wrap.className = "user-table-wrap";
+  const table = document.createElement("table");
+  table.className = "user-table";
+  const head = document.createElement("thead");
+  head.innerHTML = "<tr><th>Name</th><th>Email</th><th>Registered (IST)</th><th>Last login (IST)</th><th>Login count</th></tr>";
+  const body = document.createElement("tbody");
+
+  filtered.forEach(user => {
+    const tr = document.createElement("tr");
+    const values = [
+      user.name || "—",
+      user.email || "—",
+      user.created_at ? new Date(user.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) : "—",
+      user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) : "Never",
+      String(user.login_count || 0)
+    ];
+    values.forEach((value,index) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      if (index === 2 || index === 3) td.className = "user-muted";
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+
+  table.append(head,body);
+  wrap.appendChild(table);
+  list.replaceChildren(wrap);
+}
+
+async function refreshUsers() {
+  const message = byId("users-message");
+  byId("users-list").innerHTML = "<p>Loading users...</p>";
+  message.textContent = "";
+  try {
+    const data = await adminApi("/api/admin/users");
+    byId("stat-total").textContent = data.stats.total_accounts;
+    byId("stat-active").textContent = data.stats.users_logged_in;
+    byId("stat-signups").textContent = data.stats.today_signups;
+    byId("stat-logins").textContent = data.stats.today_logins;
+    cachedUsers = data.users || [];
+    renderUsers();
+  } catch (error) {
+    console.error(error);
+    byId("users-list").innerHTML = "<p>Could not load user accounts.</p>";
+    message.textContent = error.message;
+  }
+}
+
+byId("refresh-users").addEventListener("click", refreshUsers);
+byId("user-search").addEventListener("input", renderUsers);
+
 byId("admin-login-form").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -401,11 +515,22 @@ byId("admin-login-form").addEventListener("submit", async function(event) {
     if (error) throw error;
     if (!data.session) throw new Error("No login session was created.");
 
-    msg.textContent = "Login successful.";
+    const verifyResponse = await fetch("/api/admin/verify", {
+      method:"GET",
+      headers:{Authorization:"Bearer " + data.session.access_token}
+    });
+    const verifyData = await verifyResponse.json().catch(() => ({}));
+    if (!verifyResponse.ok || !verifyData.admin) {
+      await supabaseClient.auth.signOut();
+      throw new Error("This account is not authorized for the admin dashboard.");
+    }
+
+    msg.textContent = "Admin login successful.";
     byId("login-panel").style.display = "none";
     byId("admin-dashboard").style.display = "block";
 
     await refreshAdminWallpapers();
+    await refreshUsers();
 
   } catch(err) {
     console.error(err);

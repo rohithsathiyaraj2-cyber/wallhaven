@@ -637,6 +637,18 @@ document.getElementById("authForm").addEventListener(
 
             }
 
+            if (authMode === "login" && result.data.session?.access_token) {
+                // Best-effort event logging; login itself remains successful if analytics fails.
+                fetch("/api/auth/login-event", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + result.data.session.access_token
+                    },
+                    body: "{}"
+                }).catch(error => console.warn("Login activity could not be recorded:", error));
+            }
+
             showSuccess(authMode);
 
         }
